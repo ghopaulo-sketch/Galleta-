@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galleta 🎀</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #ffe6f0;
+      color: #5a3e36;
+      text-align: center;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    h1 {
+      margin-top: 4px;
+      margin-bottom: 0;
+      font-size: clamp(20px, 2.6vw, 26px);
+      color: #d85c93;
+      text-shadow: 0 2px 8px rgba(255,255,255,0.4);
+      position: relative;
+      z-index: 3;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 5px 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .tab-btn {
+      background: #ebc6d4;
+      border: 1px solid rgba(90, 62, 54, 0.08);
+      padding: 8px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #6b4d57;
+      font-weight: bold;
+      box-shadow: 0 6px 16px rgba(216, 92, 147, 0.12);
+      transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .tab-btn.active {
+      background: #f257a4;
+      color: white;
+    }
+
+    .section {
+      display: none;
+      padding: 4px 20px 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .decor-cronometro,
+    .decor-roleta {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .card {
+      background: transparent;
+      width: min(94%, 980px);
+      margin: 0 auto;
+      padding: 6px;
+      border-radius: 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 4px;
+      color: #c94f88;
+      font-size: clamp(19px, 2.4vw, 24px);
+    }
+
+    .timer-panels {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .timer-panel {
+      background: rgba(255,255,255,0.28);
+      border-radius: 20px;
+      padding: 8px 12px 10px;
+      width: min(100%, 360px);
+      box-shadow: 0 8px 22px rgba(90, 62, 54, 0.08);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-self: stretch;
+    }
+
+    .timer-panel.side-panel {
+      width: min(100%, 360px);
+      min-height: 100%;
+      padding-bottom: 10px;
+      transform: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-self: stretch;
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      color: #b84d81;
+      font-size: 17px;
+      font-weight: bold;
+    }
+
+    .inputs-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    input {
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 1px solid #d7b9c6;
+      background: #f3f3f3;
+      font-size: 14px;
+      margin: 2px;
+      width: min(42%, 130px);
+      color: #5a3e36;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      border-color: #ff6fa9;
+      box-shadow: 0 0 0 4px rgba(255, 111, 169, 0.14);
+    }
+
+    .roleta-input {
+      padding: 12px 16px;
+      font-size: 18px;
+      border-radius: 12px;
+      border: 1px solid #b8a9af;
+      width: min(90%, 360px);
+      background: #f3f3f3;
+      color: #6b5b63;
+      outline: none;
+      box-sizing: border-box;
+    }
+
+    .roleta-input::placeholder {
+      color: #7b6d74;
+    }
+
+    button {
+      background: #ff4da6;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      margin: 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: bold;
+      box-shadow: 0 8px 18px rgba(255, 77, 166, 0.20);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    button.secondary {
+      background: #d8aebc;
+      color: #5a3e36;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .small-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+
+    .side-panel {
+      align-items: center;
+      text-align: center;
+    }
+
+    .side-panel .panel-title {
+      margin-top: 2px;
+      font-size: 16px;
+    }
+
+    .side-panel .total-study-display {
+      margin-top: 4px;
+      font-size: clamp(24px, 4vw, 34px);
+      color: #c25391;
+      letter-spacing: 1px;
+    }
+
+    .side-panel .side-info {
+      max-width: 280px;
+      margin-top: 6px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.3;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .side-panel .small-controls {
+      margin-top: auto;
+      padding-top: 8px;
+      width: 100%;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+      margin-bottom: 2px;
+    }
+
+    .toggle-card {
+      background: rgba(255,255,255,0.38);
+      padding: 4px 10px;
+      border-radius: 14px;
+      min-width: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .mode-label {
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 1px;
+      color: #8d4d66;
+    }
+
+    .timer-display {
+      font-size: clamp(28px, 5vw, 38px);
+      font-weight: bold;
+      margin: 2px 0 2px;
+      color: #d63384;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .total-study-display {
+      font-size: clamp(22px, 3.6vw, 30px);
+      font-weight: bold;
+      margin: 2px 0 2px;
+      color: #c25391;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .timer-bounce {
+      animation: pulseFofinho 0.45s ease;
+    }
+
+    @keyframes pulseFofinho {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .progress-wrap {
+      width: min(78%, 240px);
+      margin: 0 auto 4px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(90, 62, 54, 0.10);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff9cc6 0%, #ff4da6 100%);
+      border-radius: 999px;
+      transition: width 0.35s linear, background 0.3s ease;
+    }
+
+    .phase-flash {
+      min-height: 16px;
+      margin-top: 2px;
+      font-size: 14px;
+      font-weight: bold;
+      color: #d63384;
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .phase-flash.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .status {
+      margin-top: 2px;
+      min-height: 16px;
+      color: #7a5a66;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .phase-info,
+    .side-info {
+      margin-top: 1px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .music-box {
+      margin-top: 3px;
+    }
+
+    .music-title {
+      font-size: 15px;
+      margin-bottom: 1px;
+      color: #6f4b58;
+    }
+
+    .music-subtitle {
+      margin-top: 0;
+      margin-bottom: 3px;
+      font-size: 11px;
+      color: #8b6a75;
+    }
+
+    #musicContent {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #musicContent.hidden {
+      display: none;
+    }
+
+    .sound-box {
+      margin-top: 3px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: #7a5a66;
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .sound-state {
+      min-width: 60px;
+      display: inline-block;
+      text-align: center;
+      color: #b84d81;
+    }
+
+    iframe {
+      border: none;
+      border-radius: 16px;
+      width: min(100%, 420px);
+      height: 152px;
+      box-shadow: 0 10px 24px rgba(90, 62, 54, 0.14);
+    }
+
+    ul {
+      padding-left: 0;
+      list-style: none;
+    }
+
+    li {
+      cursor: pointer;
+      margin: 8px 0;
+      font-size: 18px;
+      background: rgba(255,255,255,0.35);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+
+    .wheel-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .pointer {
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 28px solid #ff5aa5;
+      margin-bottom: 8px;
+      z-index: 2;
+    }
+
+    #wheelCanvas {
+      width: min(92vw, 430px);
+      height: min(92vw, 430px);
+      max-width: 430px;
+      max-height: 430px;
+      display: block;
+      transition: transform 0.18s ease;
+    }
+
+    #resultadoRoleta {
+      font-size: 24px;
+      color: #c94f88;
+      min-height: 34px;
+      margin-top: 12px;
+      font-weight: bold;
+    }
+
+    .hello-kitty {
+      position: absolute;
+      width: 120px;
+      bottom: 15px;
+      right: 15px;
+      opacity: 0.9;
+      z-index: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.15));
+    }
+
+    .lacinho-crono,
+    .lacinho-roleta {
+      position: absolute;
+      width: 32px;
+      animation: flutuar 4s infinite ease-in-out;
+      opacity: 0.95;
+    }
+
+    .capivara-roleta {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      width: 135px;
+      filter: drop-shadow(0 10px 18px rgba(90, 62, 54, 0.20));
+    }
+
+    @keyframes flutuar {
+      0% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(10deg); }
+      100% { transform: translateY(0px) rotate(0deg); }
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 10px;
+      }
+
+      .tab-btn,
+      button {
+        width: min(92%, 260px);
+      }
+
+      input,
+      .roleta-input {
+        width: min(92%, 300px);
+      }
+
+      .hello-kitty,
+      .capivara-roleta {
+        width: 105px;
+      }
+
+      .hello-kitty,
+      .capivara-roleta {
+        right: 6px;
+        bottom: 6px;
+      }
+
+      .lacinho-crono,
+      .lacinho-roleta {
+        width: 24px;
+      }
+
+      .toggle-card {
+        min-width: 130px;
+      }
+
+      .timer-display {
+        font-size: clamp(30px, 11vw, 42px);
+      }
+
+      .total-study-display {
+        font-size: clamp(24px, 9vw, 32px);
+      }
+
+      .side-panel .total-study-display {
+        font-size: clamp(24px, 9vw, 32px);
+      }
+
+      .timer-panel {
+        padding: 10px 10px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Espaço da Tulipa 🌷</h1>
+
+  <div class="topbar">
+    <button class="tab-btn active" onclick="mostrarSecao('timer', this)">Cronômetro</button>
+    <button class="tab-btn" onclick="mostrarSecao('roleta', this)">Roleta</button>
+  </div>
+
+  <section id="timer" class="section active">
+    <div class="decor-cronometro" id="decorCronometro"></div>
+
+    <div class="card">
+      <h2>Cronômetro de Estudos</h2>
+
+      <div class="timer-panels">
+        <div class="timer-panel">
+          <div class="inputs-wrap">
+            <input id="studyMinutes" type="number" min="1" value="50" placeholder="Minutos de estudo">
+            <input id="breakMinutes" type="number" min="1" value="10" placeholder="Minutos de pausa">
+          </div>
+
+          <div class="toggle-wrap">
+            <label class="toggle-card">
+              <input type="checkbox" id="continuousMode" checked>
+              <span>Modo Contínuo</span>
+            </label>
+
+            <label class="toggle-card">
+              <input type="checkbox" id="randomMode">
+              <span>Modo Aleatório</span>
+            </label>
+          </div>
+
+          <div class="mode-label" id="modeLabel">Modo: Estudo</div>
+          <div class="timer-display" id="timerDisplay">50:00</div>
+
+          <div class="progress-wrap">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+
+          <div id="phaseFlash" class="phase-flash"></div>
+
+          <div class="status" id="statusText">Pronto para começar 📚</div>
+          <div class="phase-info" id="phaseInfo">Próxima fase: Pausa</div>
+
+          <div class="controls">
+            <button onclick="startTimer()">Iniciar</button>
+            <button class="secondary" onclick="pauseTimer()">Pausar</button>
+            <button class="secondary" onclick="resumeTimer()">Retomar</button>
+            <button class="secondary" onclick="skipPhase()">Pular fase</button>
+            <button class="secondary" onclick="goBackPhase()">Voltar fase</button>
+            <button class="secondary" onclick="resetTimer()">Reiniciar</button>
+          </div>
+        </div>
+
+        <div class="timer-panel side-panel">
+          <div class="panel-title">Horas Estudadas</div>
+          <div class="total-study-display" id="totalStudyDisplay">00:00:00</div>
+          <div class="side-info">Esse cronômetro conta o total de horas estudadas, Tulipa eu acredito em você!</div>
+
+          <div class="small-controls">
+            <button onclick="startTotalStudyTimer()">Iniciar</button>
+            <button class="secondary" onclick="pauseTotalStudyTimer()">Pausar</button>
+            <button class="secondary" onclick="resetTotalStudyTimer()">Zerar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="music-box">
+        <button class="secondary" onclick="toggleMusicBox()" id="musicToggleBtn">Ocultar música 🎵</button>
+
+        <div id="musicContent">
+          <p class="music-title"><strong>Música</strong></p>
+          <p class="music-subtitle">Uma playlist para acompanhar os estudos 🌷</p>
+
+          <iframe
+            src="https://open.spotify.com/embed/playlist/0Cmj0uNFudINqsUuZlKTcj"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture">
+          </iframe>
+
+          <div class="sound-box">
+            <span>Som do aviso</span>
+            <button class="secondary" onclick="toggleAlertSound()">
+              <span class="sound-state" id="alertSoundState">Ligado</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="roleta" class="section">
+    <div class="decor-roleta" id="decorRoleta"></div>
+
+    <div class="card">
+      <h2>Roleta da Tulipa 🌷</h2>
+
+      <input id="wheelName" class="roleta-input" type="text" placeholder="Digite um nome">
+      <button onclick="addWheelName()">Adicionar</button>
+      <button onclick="spinWheel()">Girar</button>
+
+      <div class="wheel-wrap">
+        <div class="pointer"></div>
+        <canvas id="wheelCanvas" width="430" height="430"></canvas>
+      </div>
+
+      <div id="resultadoRoleta"></div>
+
+      <ul id="wheelList"></ul>
+    </div>
+  </section>
+
+  <script>
+    function mostrarSecao(id, botao) {
+      document.querySelectorAll(".section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+
+      document.getElementById(id).classList.add("active");
+      botao.classList.add("active");
+    }
+
+    function toggleMusicBox() {
+      const musicContent = document.getElementById("musicContent");
+      const musicToggleBtn = document.getElementById("musicToggleBtn");
+
+      musicContent.classList.toggle("hidden");
+
+      if (musicContent.classList.contains("hidden")) {
+        musicToggleBtn.textContent = "Mostrar música 🎵";
+      } else {
+        musicToggleBtn.textContent = "Ocultar música 🎵";
+      }
+    }
+
+    function criarDecorCronometro() {
+      const area = document.getElementById("decorCronometro");
+
+      let html = `
+        <img 
+          src="https://i.pinimg.com/1200x/12/76/bd/1276bd260448e0d991b298a192cde38f.jpg"
+          class="hello-kitty"
+          alt="Hello Kitty"
+        >
+      `;
+
+      for (let i = 0; i < 14; i++) {
+        const top = Math.random() * 85;
+        const left = Math.random() * 90;
+        const delay = (Math.random() * 2).toFixed(2);
+        const size = 22 + Math.random() * 14;
+
+        html += `
+          <img
+            src="https://i.pinimg.com/1200x/10/33/0f/10330fc7dfe0fc1cb06da2878f6f5540.jpg"
+            class="lacinho-crono"
+            style="top:${top}%; left:${left}%; width:${size}px; animation-delay:${delay}s;"
+            alt=""
+          >
+        `;
+      }
+
+      area.innerHTML = html;
+    }
+
+    function criarDecorRoleta() {
+      const area = document.getElementById("decorRoleta");
+
+      let html = `
+        <img src="https://i.pinimg.com/1200x/8d/04/c9/8d04c9894bad06c05267aab418417e49.jpg" class="capivara-roleta" alt="Capivara">
+      `;
+
+      for (let i = 0; i < 18; i++) {
+        const top = Math.random() * 88;
+        const left = Math.random() * 92;
+        const delay = (Math.random() * 2).toFixed(2);
+        const size = 22 + Math.random() * 14;
+
+        html += `
+          <img
+            src="https://i.pinimg.com/1200x/36/42/00/36420036a658428a7946846d8d8bbcf6.jpg"
+            class="lacinho-roleta"
+            style="top:${top}%; left:${left}%; width:${size}px; animation-delay:${delay}s;"
+            alt=""
+          >
+        `;
+      }
+
+      area.innerHTML = html;
+    }
+
+    const timerDisplay = document.getElementById("timerDisplay");
+    const modeLabel = document.getElementById("modeLabel");
+    const statusText = document.getElementById("statusText");
+    const phaseInfo = document.getElementById("phaseInfo");
+    const studyInput = document.getElementById("studyMinutes");
+    const breakInput = document.getElementById("breakMinutes");
+    const continuousModeInput = document.getElementById("continuousMode");
+    const randomModeInput = document.getElementById("randomMode");
+    const progressFill = document.getElementById("progressFill");
+    const phaseFlash = document.getElementById("phaseFlash");
+    const totalStudyDisplay = document.getElementById("totalStudyDisplay");
+    const alertSoundState = document.getElementById("alertSoundState");
+
+    const phaseSound = new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+
+    const TIMER_SETTINGS_KEY = "tulipaTimerSettings";
+    const TIMER_STATE_KEY = "tulipaTimerStateV2";
+    const TIMER_SOUND_KEY = "tulipaAlertSoundEnabled";
+    const WHEEL_KEY = "nomesRoleta";
+
+    let alertSoundEnabled = true;
+
+    let timerInterval = null;
+    let isRunning = false;
+    let isStudyMode = true;
+    let timeLeft = 50 * 60;
+    let phaseDuration = 50 * 60;
+    let phaseEndAt = null;
+
+    let totalStudyAccumulatedSeconds = 0;
+    let totalStudyStartedAt = null;
+    let totalStudyInterval = null;
+    let totalStudyRunning = false;
+
+    function formatClock(seconds) {
+      const hrs = String(Math.floor(seconds / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((seconds % 3600) / 60)).padStart(2, "0");
+      const secs = String(seconds % 60).padStart(2, "0");
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function getComputedTotalStudySeconds() {
+      if (!totalStudyRunning || !totalStudyStartedAt) {
+        return totalStudyAccumulatedSeconds;
+      }
+
+      return totalStudyAccumulatedSeconds + Math.floor((Date.now() - totalStudyStartedAt) / 1000);
+    }
+
+    function updateTotalStudyDisplay() {
+      totalStudyDisplay.textContent = formatClock(getComputedTotalStudySeconds());
+    }
+
+    function startTotalStudyDisplayLoop() {
+      clearInterval(totalStudyInterval);
+      totalStudyInterval = setInterval(() => {
+        updateTotalStudyDisplay();
+        saveTimerState();
+      }, 500);
+    }
+
+    function startTotalStudyTimer() {
+      if (totalStudyRunning) return;
+      totalStudyRunning = true;
+      totalStudyStartedAt = Date.now();
+      startTotalStudyDisplayLoop();
+      updateTotalStudyDisplay();
+      saveTimerState();
+    }
+
+    function pauseTotalStudyTimer() {
+      if (!totalStudyRunning) return;
+      totalStudyAccumulatedSeconds = getComputedTotalStudySeconds();
+      totalStudyRunning = false;
+      totalStudyStartedAt = null;
+      clearInterval(totalStudyInterval);
+      updateTotalStudyDisplay();
+      saveTimerState();
+    }
+
+    function resetTotalStudyTimer() {
+      clearInterval(totalStudyInterval);
+      totalStudyRunning = false;
+      totalStudyStartedAt = null;
+      totalStudyAccumulatedSeconds = 0;
+      updateTotalStudyDisplay();
+      saveTimerState();
+    }
+
+    function loadAlertSoundPreference() {
+      const saved = localStorage.getItem(TIMER_SOUND_KEY);
+      alertSoundEnabled = saved !== "false";
+      updateAlertSoundUI();
+    }
+
+    function updateAlertSoundUI() {
+      alertSoundState.textContent = alertSoundEnabled ? "Ligado" : "Desligado";
+    }
+
+    function toggleAlertSound() {
+      alertSoundEnabled = !alertSoundEnabled;
+      localStorage.setItem(TIMER_SOUND_KEY, String(alertSoundEnabled));
+      updateAlertSoundUI();
+      saveTimerState();
+    }
+
+    function tocarSomFase() {
+      if (!alertSoundEnabled) return;
+      phaseSound.currentTime = 0;
+      phaseSound.play().catch(() => {});
+    }
+
+    function animarTrocaFase() {
+      timerDisplay.classList.remove("timer-bounce");
+      void timerDisplay.offsetWidth;
+      timerDisplay.classList.add("timer-bounce");
+    }
+
+    function mostrarMensagemFase(texto) {
+      phaseFlash.textContent = texto;
+      phaseFlash.classList.remove("show");
+      void phaseFlash.offsetWidth;
+      phaseFlash.classList.add("show");
+
+      setTimeout(() => {
+        phaseFlash.classList.remove("show");
+      }, 1600);
+    }
+
+    function saveTimerSettings() {
+      const settings = {
+        studyMinutes: studyInput.value,
+        breakMinutes: breakInput.value,
+        continuousMode: continuousModeInput.checked,
+        randomMode: randomModeInput.checked
+      };
+      localStorage.setItem(TIMER_SETTINGS_KEY, JSON.stringify(settings));
+    }
+
+    function loadTimerSettings() {
+      const raw = localStorage.getItem(TIMER_SETTINGS_KEY);
+      if (!raw) return;
+
+      try {
+        const settings = JSON.parse(raw);
+        if (settings.studyMinutes) studyInput.value = settings.studyMinutes;
+        if (settings.breakMinutes) breakInput.value = settings.breakMinutes;
+        continuousModeInput.checked = !!settings.continuousMode;
+        randomModeInput.checked = !!settings.randomMode;
+      } catch (error) {
+        console.error("Erro ao carregar configurações do cronômetro:", error);
+      }
+    }
+
+    function saveTimerState() {
+      const state = {
+        isRunning,
+        isStudyMode,
+        timeLeft,
+        phaseDuration,
+        phaseEndAt,
+        totalStudyAccumulatedSeconds: getComputedTotalStudySeconds(),
+        totalStudyRunning,
+        totalStudyStartedAt: totalStudyRunning ? Date.now() : null,
+        alertSoundEnabled
+      };
+
+      localStorage.setItem(TIMER_STATE_KEY, JSON.stringify(state));
+    }
+
+    function loadTimerState() {
+      const raw = localStorage.getItem(TIMER_STATE_KEY);
+      if (!raw) return false;
+
+      try {
+        const state = JSON.parse(raw);
+        isRunning = !!state.isRunning;
+        isStudyMode = state.isStudyMode !== false;
+        phaseDuration = Math.max(1, Number(state.phaseDuration) || getStudyMinutes() * 60);
+        timeLeft = Math.max(0, Number(state.timeLeft) || phaseDuration);
+        phaseEndAt = state.phaseEndAt ? Number(state.phaseEndAt) : null;
+        totalStudyAccumulatedSeconds = Math.max(0, Number(state.totalStudyAccumulatedSeconds) || 0);
+        totalStudyRunning = !!state.totalStudyRunning;
+        totalStudyStartedAt = totalStudyRunning && state.totalStudyStartedAt ? Number(state.totalStudyStartedAt) : null;
+
+        if (typeof state.alertSoundEnabled === "boolean") {
+          alertSoundEnabled = state.alertSoundEnabled;
+          localStorage.setItem(TIMER_SOUND_KEY, String(alertSoundEnabled));
+          updateAlertSoundUI();
+        }
+
+        if (totalStudyRunning && totalStudyStartedAt) {
+          startTotalStudyDisplayLoop();
+        }
+
+        return true;
+      } catch (error) {
+        console.error("Erro ao carregar estado do cronômetro:", error);
+        return false;
+      }
+    }
+
+    function getPhaseDurationSecondsForMode(mode) {
+      if (randomModeInput.checked) {
+        return mode ? getRandomStudyMinutes() * 60 : getRandomBreakMinutes() * 60;
+      }
+
+      return mode ? getStudyMinutes() * 60 : getBreakMinutes() * 60;
+    }
+
+    function applyFinishedPhaseState() {
+      timeLeft = 0;
+      isRunning = false;
+      phaseEndAt = null;
+      clearInterval(timerInterval);
+      statusText.textContent = `${isStudyMode ? "Estudo" : "Pausa"} concluído(a) 🌸`;
+      updateDisplay();
+      saveTimerState();
+    }
+
+    function reconcileCountdownState(silent = true) {
+      if (!isRunning) return;
+
+      if (!phaseEndAt) {
+        phaseEndAt = Date.now() + (timeLeft * 1000);
+      }
+
+      const now = Date.now();
+      let phaseChanged = false;
+
+      while (isRunning && now >= phaseEndAt) {
+        if (!continuousModeInput.checked) {
+          applyFinishedPhaseState();
+          return;
+        }
+
+        isStudyMode = !isStudyMode;
+        phaseDuration = getPhaseDurationSecondsForMode(isStudyMode);
+        phaseEndAt += phaseDuration * 1000;
+        timeLeft = phaseDuration;
+        phaseChanged = true;
+      }
+
+      timeLeft = Math.max(0, Math.ceil((phaseEndAt - now) / 1000));
+
+      if (phaseChanged && !silent) {
+        tocarSomFase();
+        animarTrocaFase();
+        if (isStudyMode) {
+          statusText.textContent = "Nova fase: foco 🌷";
+          mostrarMensagemFase("🌷 Hora de estudar");
+        } else {
+          statusText.textContent = "Nova fase: pausinha 💖";
+          mostrarMensagemFase("💖 Hora da pausa");
+        }
+      }
+
+      updateDisplay();
+      saveTimerState();
+    }
+
+    function formatTime(seconds) {
+      const min = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const sec = String(seconds % 60).padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    function getStudyMinutes() {
+      return Math.max(1, parseInt(studyInput.value || "50", 10));
+    }
+
+    function getBreakMinutes() {
+      return Math.max(1, parseInt(breakInput.value || "10", 10));
+    }
+
+    function getRandomStudyMinutes() {
+      const base = getStudyMinutes();
+      const min = Math.max(1, base - 10);
+      const max = base + 10;
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getRandomBreakMinutes() {
+      const base = getBreakMinutes();
+      const min = Math.max(1, base - 3);
+      const max = base + 3;
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function getCurrentPhaseMinutes() {
+      if (randomModeInput.checked) {
+        return isStudyMode ? getRandomStudyMinutes() : getRandomBreakMinutes();
+      }
+      return isStudyMode ? getStudyMinutes() : getBreakMinutes();
+    }
+
+    function getNextPhaseName() {
+      return isStudyMode ? "Pausa" : "Estudo";
+    }
+
+    function updateProgressBar() {
+      const percent = phaseDuration > 0 ? (timeLeft / phaseDuration) * 100 : 0;
+      progressFill.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+
+      if (isStudyMode) {
+        progressFill.style.background = "linear-gradient(90deg, #ff9cc6 0%, #ff4da6 100%)";
+      } else {
+        progressFill.style.background = "linear-gradient(90deg, #cdb8ff 0%, #9b7bff 100%)";
+      }
+    }
+
+    function updateDisplay() {
+      timerDisplay.textContent = formatTime(timeLeft);
+      modeLabel.textContent = `Modo: ${isStudyMode ? "Estudo" : "Pausa"}`;
+      phaseInfo.textContent = `Próxima fase: ${getNextPhaseName()}`;
+      updateProgressBar();
+    }
+
+    function startCountdownLoop() {
+      clearInterval(timerInterval);
+
+      timerInterval = setInterval(() => {
+        reconcileCountdownState(false);
+      }, 250);
+
+      reconcileCountdownState(true);
+    }
+
+    function nextPhase(autoStarted = false) {
+      isStudyMode = !isStudyMode;
+      phaseDuration = getPhaseDurationSecondsForMode(isStudyMode);
+      timeLeft = phaseDuration;
+      phaseEndAt = isRunning ? Date.now() + (phaseDuration * 1000) : null;
+
+      tocarSomFase();
+      animarTrocaFase();
+      updateDisplay();
+
+      if (isStudyMode) {
+        statusText.textContent = autoStarted ? "Nova fase: foco 🌷" : "Pulou para estudo 🌷";
+        mostrarMensagemFase("🌷 Hora de estudar");
+      } else {
+        statusText.textContent = autoStarted ? "Nova fase: pausinha 💖" : "💖 Hora da pausa";
+        mostrarMensagemFase("💖 Hora da pausa");
+      }
+
+      saveTimerState();
+    }
+
+    function previousPhase() {
+      isStudyMode = !isStudyMode;
+      phaseDuration = getPhaseDurationSecondsForMode(isStudyMode);
+      timeLeft = phaseDuration;
+      phaseEndAt = isRunning ? Date.now() + (phaseDuration * 1000) : null;
+
+      tocarSomFase();
+      animarTrocaFase();
+      updateDisplay();
+
+      if (isStudyMode) {
+        statusText.textContent = "Voltou para estudo 🌷";
+        mostrarMensagemFase("🌷 Voltou para estudo");
+      } else {
+        statusText.textContent = "Voltou para pausa 💖";
+        mostrarMensagemFase("💖 Voltou para pausa");
+      }
+
+      saveTimerState();
+    }
+
+    function startTimer() {
+      saveTimerSettings();
+      clearInterval(timerInterval);
+
+      isStudyMode = true;
+      phaseDuration = getPhaseDurationSecondsForMode(true);
+      timeLeft = phaseDuration;
+      phaseEndAt = Date.now() + (phaseDuration * 1000);
+      isRunning = true;
+
+      statusText.textContent = "Cronômetro em andamento 📖";
+      animarTrocaFase();
+      mostrarMensagemFase("🌷 Bom estudo");
+      updateDisplay();
+      saveTimerState();
+      startCountdownLoop();
+    }
+
+    function pauseTimer() {
+      if (!isRunning) return;
+      reconcileCountdownState(true);
+      clearInterval(timerInterval);
+      isRunning = false;
+      phaseEndAt = null;
+      statusText.textContent = "Pausado ⏸️";
+      saveTimerState();
+    }
+
+    function resumeTimer() {
+      if (isRunning) return;
+      isRunning = true;
+      phaseEndAt = Date.now() + (timeLeft * 1000);
+      statusText.textContent = "Retomado ▶️";
+      saveTimerState();
+      startCountdownLoop();
+    }
+
+    function skipPhase() {
+      nextPhase(false);
+      if (isRunning) startCountdownLoop();
+    }
+
+    function goBackPhase() {
+      previousPhase();
+      if (isRunning) startCountdownLoop();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isStudyMode = true;
+      phaseDuration = getStudyMinutes() * 60;
+      timeLeft = phaseDuration;
+      phaseEndAt = null;
+      animarTrocaFase();
+      updateDisplay();
+      statusText.textContent = "Reiniciado 🌸";
+      mostrarMensagemFase("🌷 Recomeçando");
+      saveTimerSettings();
+      saveTimerState();
+    }
+
+    studyInput.addEventListener("input", () => {
+      if (!isRunning && isStudyMode) {
+        saveTimerSettings();
+        phaseDuration = getStudyMinutes() * 60;
+        timeLeft = phaseDuration;
+        updateDisplay();
+        saveTimerState();
+      } else {
+        saveTimerSettings();
+        saveTimerState();
+      }
+    });
+
+    breakInput.addEventListener("input", () => {
+      if (!isRunning && !isStudyMode) {
+        saveTimerSettings();
+        phaseDuration = getBreakMinutes() * 60;
+        timeLeft = phaseDuration;
+        updateDisplay();
+        saveTimerState();
+      } else {
+        saveTimerSettings();
+        saveTimerState();
+      }
+    });
+
+    continuousModeInput.addEventListener("change", () => {
+      saveTimerSettings();
+      saveTimerState();
+    });
+    randomModeInput.addEventListener("change", () => {
+      saveTimerSettings();
+      saveTimerState();
+    });
+
+    let nomesRoleta = [];
+    let anguloAtual = 0;
+    let vencedorIndex = null;
+
+    const wheelCanvas = document.getElementById("wheelCanvas");
+    const wheelCtx = wheelCanvas.getContext("2d");
+    const wheelList = document.getElementById("wheelList");
+    const wheelInput = document.getElementById("wheelName");
+    const resultadoRoleta = document.getElementById("resultadoRoleta");
+
+    const wheelColors = [
+      "#fbe0e5",
+      "#f8d5c2",
+      "#fde6ee",
+      "#fedde4"
+    ];
+
+    function salvarRoleta() {
+      localStorage.setItem(WHEEL_KEY, JSON.stringify(nomesRoleta));
+    }
+
+    function criarItemRoleta(nome) {
+      const item = document.createElement("li");
+      item.textContent = nome;
+
+      item.onclick = function() {
+        const i = nomesRoleta.indexOf(nome);
+        if (i > -1) nomesRoleta.splice(i, 1);
+        item.remove();
+        salvarRoleta();
+        desenharRoleta();
+      };
+
+      wheelList.appendChild(item);
+    }
+
+    function carregarRoleta() {
+      const dados = localStorage.getItem(WHEEL_KEY);
+      if (!dados) return;
+
+      try {
+        nomesRoleta = JSON.parse(dados);
+        wheelList.innerHTML = "";
+        nomesRoleta.forEach(nome => criarItemRoleta(nome));
+      } catch (error) {
+        console.error("Erro ao carregar roleta:", error);
+      }
+    }
+
+    function addWheelName() {
+      const nome = wheelInput.value.trim();
+      if (!nome) return;
+
+      nomesRoleta.push(nome);
+      criarItemRoleta(nome);
+      salvarRoleta();
+      desenharRoleta();
+      wheelInput.value = "";
+    }
+
+    wheelInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addWheelName();
+    });
+
+    function desenharRoleta() {
+      const ctx = wheelCtx;
+      const canvas = wheelCanvas;
+      const w = canvas.width;
+      const h = canvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+      const raio = 185;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const total = nomesRoleta.length;
+      if (total === 0) return;
+
+      const angulo = (2 * Math.PI) / total;
+
+      for (let i = 0; i < total; i++) {
+        const start = (i * angulo) + anguloAtual;
+        const end = start + angulo;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, raio, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = wheelColors[i % wheelColors.length];
+        ctx.fill();
+
+        ctx.strokeStyle = "#2b2b2b";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(start + angulo / 2);
+
+        ctx.fillStyle = "#3b2f33";
+        ctx.font = "bold 18px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(nomesRoleta[i], 115, 0);
+
+        ctx.restore();
+      }
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, raio, 0, Math.PI * 2);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#2b2b2b";
+      ctx.stroke();
+    }
+
+    function spinWheel() {
+      if (nomesRoleta.length === 0) return;
+
+      let velocidade = 0.34;
+      const desaceleracao = 0.985;
+      vencedorIndex = null;
+      resultadoRoleta.textContent = "";
+
+      function animar() {
+        velocidade *= desaceleracao;
+        anguloAtual += velocidade;
+        desenharRoleta();
+
+        if (velocidade > 0.002) {
+          requestAnimationFrame(animar);
+        } else {
+          const anguloFinal = anguloAtual % (2 * Math.PI);
+          const anguloPorFatia = (2 * Math.PI) / nomesRoleta.length;
+
+          let ponteiro = (3 * Math.PI / 2 - anguloFinal);
+          if (ponteiro < 0) ponteiro += 2 * Math.PI;
+
+          const indice = Math.floor(ponteiro / anguloPorFatia) % nomesRoleta.length;
+          vencedorIndex = indice;
+
+          resultadoRoleta.textContent = "🎉 " + nomesRoleta[indice] + " 🎉";
+          desenharRoleta();
+
+          wheelCanvas.style.transform = "scale(1.06)";
+          setTimeout(() => {
+            wheelCanvas.style.transform = "scale(1)";
+          }, 180);
+        }
+      }
+
+      requestAnimationFrame(animar);
+    }
+
+    function persistAll() {
+      saveTimerSettings();
+      saveTimerState();
+      salvarRoleta();
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        reconcileCountdownState(true);
+        updateTotalStudyDisplay();
+        return;
+      }
+
+      persistAll();
+    });
+
+    window.addEventListener("beforeunload", persistAll);
+    window.addEventListener("pagehide", persistAll);
+
+    loadTimerSettings();
+    loadAlertSoundPreference();
+
+    if (!loadTimerState()) {
+      resetTimer();
+    } else {
+      reconcileCountdownState(true);
+      updateDisplay();
+      updateTotalStudyDisplay();
+      if (isRunning) startCountdownLoop();
+      if (totalStudyRunning) startTotalStudyDisplayLoop();
+    }
+
+    criarDecorCronometro();
+    criarDecorRoleta();
+    carregarRoleta();
+    desenharRoleta();
+  </script>
+</body>
+</html>
